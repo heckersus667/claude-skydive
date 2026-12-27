@@ -9,6 +9,7 @@ import pytest
 from PIL import Image, ImageChops
 
 from helpers import CHROMIUM, middle, tap
+from skydive.hub.core import NeedApproval
 from skydive.hub.flight import act, fly
 from skydive.safety import check
 from skydive.screens import ScreenError
@@ -254,5 +255,21 @@ async def test_a_button_can_not_hide_what_it_is(shop):
             action = Action("tap", 200, round((number * 68 + 40) * 1000 / 844))
             found[name] = check(action, await browser.probe(action), mode="ask").ask
         assert found == {"said": True, "field": True, "shy": True, "drawn": True, "picture": True, "sealed": True, "plain": False}
+    finally:
+        await browser.close()
+
+
+async def test_the_hub_asks_before_it_presses_a_button_without_a_name(hub, shop):
+    """The hub has its own list of controls. It must not make a nameless button look harmless again."""
+    hub.config.approval_wait = 0.1
+    browser = BrowserScreen("lies", "Lies", f"http://{shop.place}/lies.html", chromium=CHROMIUM, allow=frozenset({shop.place}))
+    slot = hub.add_screen(browser) or hub.slot("lies")
+    try:
+        for number, name in enumerate(("said", "field", "shy", "drawn", "picture", "sealed")):
+            frame = await hub.look(slot)
+            with pytest.raises(NeedApproval):
+                await hub.perform(slot, Action("tap", 200, round((number * 68 + 40) * 1000 / 844)), "claude", seen=frame)
+            hub.approvals.clear()
+        await hub.perform(slot, Action("tap", 200, round((6 * 68 + 40) * 1000 / 844)), "claude")
     finally:
         await browser.close()

@@ -92,6 +92,8 @@ _TEXT_ROLES = ("textbox", "searchbox", "text_field", "textfield", "text field", 
 _SEARCH = re.compile(r"\b(search|find|suche|suchen|recherch|buscar|cerca|zoek)", re.I)
 _PASSWORD = re.compile(r"password|passcode|passwort|kennwort|mot de passe|contraseña|wachtwoord|\bpin\b|\bcvv\b|\bcvc\b|card number|kartennummer", re.I)
 _CHOICES = ("switch", "checkbox", "toggle", "radio")
+# Things that do something when they are pressed. Without a name nobody can say what.
+_PRESSED = re.compile(r"button|link|menu|cell|image|icon|tab|option|control", re.I)
 
 
 # Characters that take no room but would split a word: soft hyphens (common in long German words), joiners,
@@ -161,6 +163,8 @@ def _press(target: Target, hint: str) -> str | None:
         return _unreadable(target, hint)
     if is_text_field(target.role):
         return None  # a tap only puts the cursor there
+    if (not label or label.startswith("(no name)")) and _PRESSED.search(target.role) and target.role.lower() not in _CHOICES:
+        return risky(label) or _unreadable(target, hint)
     if _BACK_OUT.fullmatch(label):
         return None
     found = risky(target.label, name=True)

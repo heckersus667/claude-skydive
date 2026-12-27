@@ -29,8 +29,9 @@ These projects are under the MIT license. Its text is below.
 
 ## Programs and models that are used but not included
 
-- **Ternary Bonsai 2 2B** by PrismML, the base model. It is downloaded from its own page and has its own license. Read it before
-  you share a trained model.
+- **[Ternary Bonsai 2 2B](https://huggingface.co/prism-ml/Ternary-Bonsai-2-2B-gguf)** by Prism ML, the base model. Apache 2.0,
+  copyright 2026-present Prism ML, Inc. It is built from Qwen3.5-2B, copyright 2026 Alibaba Cloud, also Apache 2.0. If you share a
+  trained model, keep both notices, say that it was changed, and add "Created using Bonsai by Prism ML", as they ask.
 - **llama-server** by PrismML, downloaded from its releases.
 - **agent-iphone** by minpeter (AGPL-3.0). A separate program that you install yourself. No code of it is in this project.
 - The Python packages in `pyproject.toml`, each with its own license.

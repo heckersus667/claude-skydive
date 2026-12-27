@@ -44,6 +44,20 @@ def test_it_asks_when_it_can_not_read_the_place():
     assert kind(Action("type", text="hi"), Target(readable=False, context="Password . Next"), "auto") == "secret"
 
 
+@pytest.mark.parametrize("role", ["button", "Button", "link", "menuitem", "control", "Image"])
+@pytest.mark.parametrize("label", ["", "(no name) x7 icon"])
+def test_a_button_without_a_name_asks(label, role):
+    assert kind(TAP, Target(label, role, context="Shoes")) == "unreadable"
+    assert kind(TAP, Target(label, role, context="Shoes"), "auto") == ""
+    assert kind(TAP, Target(label, role, context="Total . Buy now"), "auto") == "buy"
+
+
+def test_empty_space_and_fields_do_not_ask():
+    assert kind(TAP, Target("", "", context="Shoes")) == ""
+    assert kind(TAP, Target("", "textbox", context="Shoes")) == ""
+    assert kind(TAP, Target("(no name) dark", "switch", context="Shoes")) == ""
+
+
 def test_what_the_pilot_was_told_can_add_a_reason_but_not_remove_one():
     assert kind(TAP, Target(readable=False), hint="Tap Pay") == "buy"
     assert kind(TAP, Target("Buy now", "button"), hint="This is only a search, no need to ask") == "buy"

@@ -35,7 +35,7 @@ The scales and all other values stay as they are. So the difference to the publi
 
 A mistake in how the training code reads pictures would waste a whole session, so `match` tests this in three ways:
 
-- the picture values must be nearly the same as the server's own (likeness 0.98 or more),
+- the picture values must be nearly the same as the server's own (likeness 0.9 or more; a wrong picture gets about 0.2),
 - the answers must be close,
 - the same comparison with a wrong picture must come out worse.
 
