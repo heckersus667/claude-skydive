@@ -31,7 +31,7 @@
 .row.danger { color: var(--stop); font-weight: 600; }
 .row-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .row-title { display: block; font-weight: 600; overflow-wrap: break-word; }
-@media (max-width: 340px) { .row { flex-wrap: wrap; } .row .row-main { min-width: 4.2rem; } .row > .pill + .icon:last-child { display: none; } }
+@media (max-width: 340px) { .row { flex-wrap: wrap; } .row .row-main { min-width: 4.2rem; } .row label.row-main { min-width: max-content; } .row > .pill + .icon:last-child { display: none; } }
 .row small, .card small { display: block; color: var(--ink-2); font-size: .84rem; line-height: 1.35; }
 .row time { color: var(--ink-2); font-size: .82rem; font-variant-numeric: tabular-nums; }
 .row select { max-width: 48%; min-height: 44px; border: 0; border-radius: 10px; padding: 0 8px; background: var(--well); }
