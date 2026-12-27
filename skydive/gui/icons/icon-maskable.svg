@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a4fa8"/><stop offset=".62" stop-color="#3f93e6"/><stop offset="1" stop-color="#bfe0fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g transform="translate(51 46) scale(.8)">
+  <!-- lines -->
+  <path d="M92 226 250 372M190 214 254 372M322 214 262 372M420 226 266 372" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  <!-- canopy, four panels -->
+  <path d="M256 70C152 70 84 134 78 228c30-24 78-26 104-2 6-70 30-126 74-156z" fill="#fff"/>
+  <path d="M256 70c-44 30-68 86-74 156 18-22 56-22 74 0z" fill="#ff6b4a"/>
+  <path d="M256 70c44 30 68 86 74 156-18-22-56-22-74 0z" fill="#fff"/>
+  <path d="M256 70c104 0 172 64 178 158-30-24-78-26-104-2-6-70-30-126-74-156z" fill="#ff6b4a"/>
+  <!-- the jumper is a pointer -->
+  <path d="M232 340v112l30-27 21 45 26-12-21-44 40-4z" fill="#0c1a2a" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/>
+  </g>
+</svg>

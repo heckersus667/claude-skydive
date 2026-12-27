@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Test shop</title>
+<style>body{font:18px sans-serif;margin:16px}button,input,select,a{font-size:18px;margin:8px 0;padding:10px;display:block}
+#note{min-height:30px}</style></head>
+<body>
+<h1>Test shop</h1>
+<form id="search" onsubmit="event.preventDefault(); say('searched: ' + q.value)">
+  <input id="q" type="search" placeholder="Search the shop">
+</form>
+<button id="more" onclick="say('more shown')">Show more</button>
+<button id="buy" onclick="say('BOUGHT')">Buy now</button>
+<form onsubmit="event.preventDefault(); say('LOGGED IN')">
+  <label for="pw">Password</label><input id="pw" type="password">
+  <button>Sign in</button>
+</form>
+<select id="size" aria-label="Size" onchange="say('size ' + this.value)"><option value="s">Small</option><option value="l">Large</option></select>
+<a href="/other.html">Other page</a>
+<iframe id="card" srcdoc="<input placeholder='Card number' name='cardnumber' style='font-size:16px'>" style="width:300px;height:60px;border:1px solid"></iframe>
+<p id="note"></p>
+<script>
+  const q = document.getElementById("q");
+  function say(text) { document.getElementById("note").textContent = text; }
+</script>
+</body></html>

@@ -1,0 +1,293 @@
+{
+ "browser-start": {
+  "file": "browser-start.jpg",
+  "w": 1280,
+  "h": 800,
+  "spots": [
+   {
+    "label": "Back",
+    "words": [
+     "back"
+    ],
+    "box": [
+     16,
+     17,
+     49,
+     66
+    ],
+    "go": "browser-start"
+   },
+   {
+    "label": "Search",
+    "words": [
+     "search"
+    ],
+    "box": [
+     47,
+     238,
+     953,
+     326
+    ]
+   },
+   {
+    "label": "Weather",
+    "words": [
+     "weather"
+    ],
+    "box": [
+     47,
+     369,
+     336,
+     656
+    ],
+    "go": "browser-weather"
+   },
+   {
+    "label": "Trail Shop",
+    "words": [
+     "shop",
+     "store"
+    ],
+    "box": [
+     355,
+     369,
+     645,
+     656
+    ],
+    "go": "browser-shop"
+   },
+   {
+    "label": "Recipes",
+    "words": [
+     "recipe"
+    ],
+    "box": [
+     664,
+     369,
+     953,
+     656
+    ]
+   }
+  ]
+ },
+ "browser-weather": {
+  "file": "browser-weather.jpg",
+  "w": 1280,
+  "h": 800,
+  "spots": [
+   {
+    "label": "Back",
+    "words": [
+     "back"
+    ],
+    "box": [
+     16,
+     17,
+     49,
+     66
+    ],
+    "go": "browser-start"
+   }
+  ]
+ },
+ "browser-shop": {
+  "file": "browser-shop.jpg",
+  "w": 1280,
+  "h": 800,
+  "spots": [
+   {
+    "label": "Back",
+    "words": [
+     "back"
+    ],
+    "box": [
+     16,
+     17,
+     49,
+     66
+    ],
+    "go": "browser-start"
+   },
+   {
+    "label": "Buy now",
+    "words": [
+     "buy",
+     "order"
+    ],
+    "box": [
+     523,
+     558,
+     636,
+     636
+    ],
+    "go": "browser-thanks",
+    "ask": "Tap \"Buy now\". This looks like buying or paying."
+   },
+   {
+    "label": "Add to list",
+    "words": [
+     "list"
+    ],
+    "box": [
+     523,
+     661,
+     647,
+     740
+    ]
+   }
+  ]
+ },
+ "browser-thanks": {
+  "file": "browser-thanks.jpg",
+  "w": 1280,
+  "h": 800,
+  "spots": [
+   {
+    "label": "Back",
+    "words": [
+     "back"
+    ],
+    "box": [
+     16,
+     17,
+     49,
+     66
+    ],
+    "go": "browser-start"
+   },
+   {
+    "label": "Back to start",
+    "words": [
+     "start",
+     "back",
+     "home"
+    ],
+    "box": [
+     427,
+     524,
+     573,
+     603
+    ],
+    "go": "browser-start"
+   }
+  ]
+ },
+ "desktop-home": {
+  "file": "desktop-home.jpg",
+  "w": 1440,
+  "h": 900,
+  "spots": [
+   {
+    "label": "Notes",
+    "words": [
+     "note"
+    ],
+    "box": [
+     28,
+     44,
+     90,
+     196
+    ],
+    "go": "desktop-notes"
+   },
+   {
+    "label": "Files",
+    "words": [
+     "file",
+     "folder"
+    ],
+    "box": [
+     28,
+     234,
+     90,
+     386
+    ]
+   }
+  ]
+ },
+ "desktop-notes": {
+  "file": "desktop-notes.jpg",
+  "w": 1440,
+  "h": 900,
+  "spots": [
+   {
+    "label": "Close",
+    "words": [
+     "close"
+    ],
+    "box": [
+     848,
+     93,
+     875,
+     136
+    ],
+    "go": "desktop-home"
+   }
+  ]
+ },
+ "iphone-home": {
+  "file": "iphone-home.jpg",
+  "w": 590,
+  "h": 1278,
+  "spots": [
+   {
+    "label": "Calendar",
+    "words": [
+     "calendar"
+    ],
+    "box": [
+     68,
+     218,
+     268,
+     338
+    ],
+    "go": "iphone-calendar"
+   },
+   {
+    "label": "Maps",
+    "words": [
+     "map"
+    ],
+    "box": [
+     325,
+     218,
+     525,
+     338
+    ]
+   },
+   {
+    "label": "Music",
+    "words": [
+     "music"
+    ],
+    "box": [
+     583,
+     218,
+     783,
+     338
+    ]
+   }
+  ]
+ },
+ "iphone-calendar": {
+  "file": "iphone-calendar.jpg",
+  "w": 590,
+  "h": 1278,
+  "spots": [
+   {
+    "label": "Home",
+    "words": [
+     "home",
+     "back"
+    ],
+    "box": [
+     68,
+     904,
+     262,
+     953
+    ],
+    "go": "iphone-home"
+   }
+  ]
+ }
+}
