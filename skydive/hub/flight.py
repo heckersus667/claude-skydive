@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from ..safety import describe, is_text_field, public_step
 from ..screens import ScreenError
 from ..screens.images import calm
-from ..screens.wire import BadAction, action_dict, check_action
+from ..screens.wire import BadAction, action_dict, action_from
 from ..types import Action, Frame
 from .core import Approval, Busy, Changed, Hub, NeedApproval, Slot, Stopped
 
@@ -167,23 +167,23 @@ async def _step(hub: Hub, slot: Slot, step: str, did: list[str], end: float) -> 
         frame = await hub.look(slot, max_age=0.3)
         try:
             idea = await asyncio.wait_for(hub.pilot.next_action(instruction=step, frame=frame, history=list(history)), time_left)
+            # A model can answer anything, so its action is checked like one that comes from outside.
+            action = idea.action if idea.action.action in ("ask", "done") else action_from(action_dict(idea.action))
+            sure = idea.confidence >= MIN_CONFIDENCE    # also False for "not a number"
         except asyncio.TimeoutError:
             return ask("The pilot was too slow. Call fly again with steps_left, or use act for this step.")
+        except BadAction as error:
+            return ask(f"The pilot gave an action that does not work: {error}.")
         except Exception as error:
             # The class only: the message could hold the prompt with typed text.
             hub.event(slot.id, "hub", f"The pilot does not answer ({type(error).__name__})")
             return ask("The pilot does not answer. Use act to do this step yourself.")
-        action = idea.action
         if action.action == "ask":
             return ask(action.text or "The pilot does not know how to go on.")
-        if idea.confidence < MIN_CONFIDENCE:
+        if not sure:
             return ask(f"The pilot is not sure about this step ({idea.confidence:.0%}). Do it with act, or say it more exactly.", action)
         if action.action == "done":
             return None
-        try:
-            check_action(action)
-        except BadAction as error:
-            return ask(f"The pilot gave an action that does not work: {error}.")
         if len(history) >= 2 and action.action in ("tap", "type", "open") and history[-1] == history[-2] == action:
             return ask("The pilot wants to do the same thing for the third time.", action)
 

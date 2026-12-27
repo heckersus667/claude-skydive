@@ -10,6 +10,7 @@ from PIL import Image, ImageChops
 
 from helpers import CHROMIUM, middle, tap
 from skydive.hub.flight import act, fly
+from skydive.safety import check
 from skydive.screens import ScreenError
 from skydive.screens.browser import BrowserScreen
 from skydive.screens.netguard import Blocked, GuardProxy, is_private
@@ -241,3 +242,17 @@ async def test_picture_and_clicks_agree_on_a_page_without_a_phone_layout(shop):
         assert coloured((await screen.look()).jpeg, 2), "the tap missed what the picture shows"
     finally:
         await screen.close()
+
+
+async def test_a_button_can_not_hide_what_it_is(shop):
+    """What a button shows counts, not only what it says to a screen reader. Without any readable name the hub asks."""
+    browser = BrowserScreen("lies", "Lies", f"http://{shop.place}/lies.html", chromium=CHROMIUM, allow=frozenset({shop.place}))
+    try:
+        await browser.look()
+        found = {}
+        for number, name in enumerate(("said", "field", "shy", "drawn", "picture", "sealed", "plain")):
+            action = Action("tap", 200, round((number * 68 + 40) * 1000 / 844))
+            found[name] = check(action, await browser.probe(action), mode="ask").ask
+        assert found == {"said": True, "field": True, "shy": True, "drawn": True, "picture": True, "sealed": True, "plain": False}
+    finally:
+        await browser.close()

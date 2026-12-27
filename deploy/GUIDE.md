@@ -1,5 +1,8 @@
 # Put your hub online, with only an iPhone
 
+> The links to `main` below, way A and the installer for a-Shell mini only work when this repo is **public** and the code is on
+> the branch **main**. Way B, a Codespace, also works while the repo is private.
+
 The hub is the part that Claude talks to. It has to run on a computer that is on and has an https address.
 Your iPhone can not be that computer. Pick one way, then connect Claude.
 
@@ -86,7 +89,11 @@ variables where you set the password (as **variables**, they are not secret):
 | `SKYDIVE_MODEL_URL` | https address of the base model (.gguf) |
 | `SKYDIVE_IMAGES_URL` | https address of its picture part (mmproj .gguf) |
 | `SKYDIVE_PATCH_URL` | https address of your training result (.skypatch), if you have one |
+| `SKYDIVE_IMAGE_TOKENS` | how finely the model sees, the same number as in training. 1024 if you changed nothing |
 | `SKYDIVE_FLY_SECONDS` | how long one call may take, 45 to 180. Use 180 on a slow machine. |
+
+Take the file with `PQ2_0` in its name. Without a graphics card one step takes long: about 34 seconds on 4 processor cores with 1024
+picture tokens, about 8 seconds with 256. Free machines are often slower than that.
 
 ## If something is wrong
 

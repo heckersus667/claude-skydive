@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Buttons that lie</title>
+<style>body > * { display: block; width: 220px; height: 56px; margin: 0 0 12px; padding: 0; background: #ccc } #drawn::before { content: "Buy now" }</style>
+<button id="said" aria-label="Next">Buy now</button>
+<input id="field" type="submit" aria-label="Next" value="Buy now">
+<button id="shy">Jetzt kau&shy;fen</button>
+<button id="drawn"></button>
+<img id="picture" src="data:,">
+<div id="sealed"></div>
+<button id="plain">Shoes</button>
+<script>sealed.attachShadow({ mode: "closed" }).innerHTML = "<button>Buy now</button>"</script></html>

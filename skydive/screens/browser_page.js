@@ -36,7 +36,8 @@
   };
   // A control can say one thing to a screen reader and show another, so both count.
   const label = (el) => {
-    const said = name(el), shown = isField(el) ? "" : clean(el.innerText);
+    const drawn = el.tagName === "INPUT" && /^(submit|button|reset)$/.test(el.type) ? el.value : el.innerText;
+    const said = name(el), shown = isField(el) ? "" : clean(drawn);
     return shown && !said.toLowerCase().includes(shown.toLowerCase()) ? `${said} / ${shown}` : said;
   };
   const role = (el) => {
@@ -90,10 +91,15 @@
   const describe = (el) => {
     const control = up(el, (n) => n.matches(CONTROL), 12);
     if (!control) {
-      const canvas = /^(CANVAS|EMBED|OBJECT|VIDEO)$/.test(el.tagName);
-      return { label: clean(el.innerText || el.getAttribute?.("alt"), 80), role: canvas ? "canvas" : "", secret: false, context: around(el), readable: !canvas };
+      const text = clean(el.innerText || el.getAttribute?.("alt"), 80), canvas = /^(CANVAS|EMBED|OBJECT|VIDEO)$/.test(el.tagName);
+      // Pictures without a text, and empty elements: a sealed part of the page (closed shadow root) looks just like one.
+      const mute = !text && (/^(IMG|SVG|PATH|USE)$/i.test(el.tagName) || !el.hasChildNodes());
+      return { label: text, role: canvas ? "canvas" : "", secret: false, context: around(el), readable: !canvas && !mute };
     }
-    return { label: label(control), role: role(control), secret: secret(control), context: around(control), readable: true };
+    const text = label(control), kind = role(control);
+    // A button without any name could be anything. Fields and switches say enough by what they are.
+    const mute = (!text || text.startsWith("(no name)")) && !isField(control) && !/^(checkbox|switch|radio|slider)$/.test(kind);
+    return { label: text, role: kind, secret: secret(control), context: around(control), readable: !mute };
   };
   const active = () => {
     let el = document.activeElement;

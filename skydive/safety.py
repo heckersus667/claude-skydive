@@ -94,17 +94,37 @@ _PASSWORD = re.compile(r"password|passcode|passwort|kennwort|mot de passe|contra
 _CHOICES = ("switch", "checkbox", "toggle", "radio")
 
 
+# Characters that take no room but would split a word: soft hyphens (common in long German words), joiners,
+# direction marks (all of these are category Cf) and a few that count as letters or accents.
+_UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0]")
+# Cyrillic and Greek letters that look like Latin ones.
+_LOOKALIKES = str.maketrans(
+    "АВЕЅІЈКМНОРСТУХаеѕіјорсухԁԛԝһӏ" "ΑΒΕΖΗΙΚΜΝΟΡΤΥΧοαικνρυ" "ıɡ",
+    "ABESIJKMHOPCTYXaesijopcyxdqwhl" "ABEZHIKMNOPTYXoaikvpu" "ig")
+
+
 def _clean(text: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", text or "").split())
+    """The text as a person sees it, without characters that can not be seen."""
+    text = _UNSEEN.sub("", unicodedata.normalize("NFKC", text or "")).replace("\u2019", "'")
+    return " ".join("".join(c for c in text if unicodedata.category(c) != "Cf").split())
+
+
+def _readings(text: str) -> list[str]:
+    """Every way the text may be meant. More readings can only add a reason to ask."""
+    clean = _clean(text)
+    readings = [clean, clean.translate(_LOOKALIKES)]
+    if "\u202e" in (text or ""):  # shown from right to left
+        readings.append(clean[::-1])
+    return list(dict.fromkeys(readings))
 
 
 def risky(text: str, *, name: bool = False) -> str | None:
     """The kind of risk a text points to. name: the text is the name of a button."""
-    text = _clean(text)
+    readings = _readings(text)
     for kind, words in _KINDS.items():
-        if words.search(text):
+        if any(words.search(reading) for reading in readings):
             return kind
-        if name and kind in _NAMES and _NAMES[kind].fullmatch(text):
+        if name and kind in _NAMES and any(_NAMES[kind].fullmatch(reading) for reading in readings):
             return kind
     return None
 
@@ -143,7 +163,7 @@ def _press(target: Target, hint: str) -> str | None:
         return None  # a tap only puts the cursor there
     if _BACK_OUT.fullmatch(label):
         return None
-    found = risky(label, name=True)
+    found = risky(target.label, name=True)
     if found:
         return found
     if not label or _PLAIN_YES.fullmatch(label) or target.role.lower() in _CHOICES:

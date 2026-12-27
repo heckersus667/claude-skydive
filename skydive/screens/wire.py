@@ -92,7 +92,10 @@ def unpack(data: bytes) -> tuple[dict, bytes]:
     (size,) = struct.unpack(">I", data[:4])
     if size > 1_000_000 or 4 + size > len(data):
         raise ValueError("bad header length")
-    return json.loads(data[4 : 4 + size]), data[4 + size :]
+    header = json.loads(data[4 : 4 + size])
+    if not isinstance(header, dict):
+        raise ValueError("bad header")
+    return header, data[4 + size :]
 
 
 def frame_header(screen: str, frame: Frame) -> dict:
