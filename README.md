@@ -75,5 +75,5 @@ The training tests also need `torch` and `numpy`. Two of them need `SKYDIVE_LLAM
 
 ## License
 
-No license has been chosen for this project yet. Parts taken from other projects are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
-Claude Skydive is not made by Anthropic or OpenAI.
+All rights reserved, see [LICENSE](LICENSE). The code is public to read, not free to use. Parts from other projects keep their own
+licenses, see [THIRD_PARTY.md](THIRD_PARTY.md).
