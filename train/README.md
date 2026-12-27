@@ -1,7 +1,8 @@
 # Train the pilot
 
 **There is no trained model yet.** Everything here was tested from start to end on a normal processor, with a tiny random model.
-It has never run on Kaggle or with the real model file.
+With the real model file, the download, the match check and tests of the untouched model were run. Training it was not, and
+nothing has run on Kaggle.
 
 ## On Kaggle, from an iPhone
 
@@ -49,8 +50,25 @@ Measured on 4 cores of a 2.3 GHz server, with random weights in the full 2B size
 | `Q2_0` | 23 tokens/s | 79 s or more | about 13 s |
 | `PQ2_0` | 111 tokens/s | about 34 s | about 7.5 s |
 
-So on a hub without a graphics card a step takes long with full pictures. Fewer picture tokens are faster, but small text gets
-harder to read. Use the same number in training (`--image-tokens`) and in the hub (`SKYDIVE_IMAGE_TOKENS`).
+So 256 is the default. Small text is hard to read then, which matters on screens that do not send a list of their controls. With a
+graphics card in the hub, 1024 can be the better choice. Use the same number in training (`IMAGE_TOKENS` in the notebook,
+`--image-tokens` here) and in the hub (`SKYDIVE_IMAGE_TOKENS`).
+
+## The untouched model on made-up screens
+
+Small samples, so only large differences mean anything. Only steps that press or drag something were tested.
+
+| | picture tokens | right |
+|---|---|---|
+| no list of controls | 256 | 4 of 30 |
+| | 512 | 3 of 30 |
+| | 1024 | 4 of 30 |
+| no list, asked for a box in the model's own format | 256 | 4 of 30 |
+| | 1024 | 9 of 30 |
+| with a list of controls (other screens) | 256 | 20 of 40 |
+| the same 40 screens, simple rules without a model | - | 13 of 40, asked in 26 |
+
+Without a list it was almost never sure when it was wrong. With a list it was sure in 9 of its 20 wrong answers.
 
 ## The test screens
 

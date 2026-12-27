@@ -71,7 +71,8 @@ def picture_likeness(dump: Path, vision: Vision, jpeg: bytes) -> dict[str, float
 
 def require_match(results: list[dict[str, float]], max_gap: float = 0.05, min_same: float = 0.9, min_picture: float = 0.9) -> None:
     """Measured with the real 2B on a processor: gap 0.009, same choice 99%, likeness 0.96 to 0.99. The likeness is not 1 because the
-    server rounds while it computes: with the maker's unrounded picture file it is 0.995. A wrong picture gets 0.2 or less."""
+    server rounds while it computes: with the maker's unrounded picture file it is 0.995. A wrong picture gets 0.2 or less.
+    A tiny random model comes to a gap of 0.03 to 0.09 with 2-bit files, and to 0.0002 when the server does not round."""
     mean = {k: sum(r[k] for r in results) / len(results) for k in results[0]}
     print(f"PyTorch against llama-server on {len(results)} screenshots: mean gap {mean['mean_gap']:.4f}, same choice {mean['same_choice']:.0%}")
     print(f"  with a wrong picture the gap is {mean['wrong_gap']:.4f}")

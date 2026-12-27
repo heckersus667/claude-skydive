@@ -6,7 +6,7 @@ the pilot as not ready, and Claude can still use act.
     SKYDIVE_MODEL_URL    the model, a .gguf file
     SKYDIVE_IMAGES_URL   its picture part, a mmproj .gguf file
     SKYDIVE_PATCH_URL    our training as a small patch for that model (optional)
-    SKYDIVE_IMAGE_TOKENS how finely the model sees, the same number as in training (default: 1024)
+    SKYDIVE_IMAGE_TOKENS how finely the model sees, the same number as in training (default: 256)
     SKYDIVE_LLAMA_SERVER the llama-server program (default: llama-server)
 """
 from __future__ import annotations

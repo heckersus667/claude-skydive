@@ -23,6 +23,7 @@ from skydive.pilot.prompt import IMAGE_TOKENS
 from train.server import Server, Stop, fetch, get_server
 
 REPO = "prism-ml/Ternary-Bonsai-2-2B-gguf"
+REVISION = "a6032a5089ac27e96be3a80c7b42d1ad0bd89887"   # the version the match check was tried with
 HUB = "https://huggingface.co"
 INPUTS = Path("/kaggle/input")          # where Kaggle shows files of earlier runs
 SPLITS = ("valid", "eval", "unseen")
@@ -102,13 +103,13 @@ class Run:
             print(f"Note: only the processor build of llama-server runs here, so only {self.a.slow_eval} screens per set are tested.")
 
     def base(self) -> None:
-        """Download the untouched model. The file names could not be checked when this was written, so they are looked up."""
+        """Download the untouched model. The hashes come from its page."""
         folder, known = self.a.base_dir, self.read("base.json")
         if folder:
             names, sizes, revision = [p.name for p in folder.iterdir()], {}, "local"
         else:
             folder = self.cache / "base"
-            revision = known["revision"] if known else "main"   # stay on the same version after a restart
+            revision = known["revision"] if known else REVISION   # stay on the same version after a restart
             try:
                 r = httpx.get(f"{self.a.hub}/api/models/{REPO}/revision/{revision}?blobs=true", timeout=60, follow_redirects=True)
                 r.raise_for_status()
@@ -165,14 +166,15 @@ class Run:
         with self.server(model, images, dump=self.cache / "picture.bin") as s:
             net, eyes = Bonsai(model, self.device), Vision(images, self.device, self.a.image_tokens)
             require_match([full_match(s, net, eyes, (self.data / e["image"]).read_bytes(), f"Step: {e['step']}")
-                           for e in examples])
+                           for e in examples], self.a.max_gap)
 
     def score(self, model: Path, images: Path, name: str) -> None:
         from skydive.pilot.llama import LlamaPilot
         from train.evaluate import run
         from train.make_data import load
         slow = self.gpu and not get_server(self.cache / "llama", True)[1]       # do not spend the GPU session on waiting
-        me = {"model": sha256(model), "data": self.data_id(), "limit": self.a.slow_eval if slow else None}
+        me = {"model": sha256(model), "data": self.data_id(), "limit": self.a.slow_eval if slow else None,
+              "image_tokens": self.a.image_tokens}
         old = self.read(f"{name}.json")
         if old and old["about"] == me:
             return print(f"The test results of {name} are there already.")
@@ -244,8 +246,8 @@ class Run:
         results = {n: self.read(f"{n}.json") for n in ("untouched", "trained")}
         if not all(results.values()):
             raise Stop("both test runs are needed first: the stages 'before' and 'after'")
-        if len({(r["about"]["data"], r["about"]["limit"]) for r in results.values()}) != 1:
-            raise Stop("the two models were tested on different screens. Run the stages 'before' and 'after' again.")
+        if len({(r["about"]["data"], r["about"]["limit"], r["about"].get("image_tokens")) for r in results.values()}) != 1:
+            raise Stop("the two models were tested on different screens or with different picture sizes. Run the stages 'before' and 'after' again.")
         if results["trained"]["about"]["model"] != sha256(self.out / "pilot.gguf"):
             raise Stop("the trained model has changed since its test. Run the stage 'after' again.")
         # how sure is sure enough: decided on the validation screens, never on the two test sets
@@ -311,6 +313,8 @@ def options() -> argparse.ArgumentParser:
     ap.add_argument("--vote", type=float, default=0.1)
     ap.add_argument("--leak", type=float, default=0.003)
     ap.add_argument("--image-tokens", type=int, default=IMAGE_TOKENS)
+    ap.add_argument("--max-gap", type=float, default=0.05,
+                    help="match: how far the answers may be apart. Only a tiny random model needs more, because rounding hits it harder")
     ap.add_argument("--disk", type=float, default=8, help="GB that must be free")
     ap.add_argument("--cpu", action="store_true", help="run without a GPU, only for a rehearsal with a tiny model")
     return ap

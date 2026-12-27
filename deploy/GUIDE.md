@@ -89,11 +89,13 @@ variables where you set the password (as **variables**, they are not secret):
 | `SKYDIVE_MODEL_URL` | https address of the base model (.gguf) |
 | `SKYDIVE_IMAGES_URL` | https address of its picture part (mmproj .gguf) |
 | `SKYDIVE_PATCH_URL` | https address of your training result (.skypatch), if you have one |
-| `SKYDIVE_IMAGE_TOKENS` | how finely the model sees, the same number as in training. 1024 if you changed nothing |
+| `SKYDIVE_IMAGE_TOKENS` | how finely the model sees, the same number as in training. 256 if you changed nothing |
 | `SKYDIVE_FLY_SECONDS` | how long one call may take, 45 to 180. Use 180 on a slow machine. |
 
-Take the file with `PQ2_0` in its name. Without a graphics card one step takes long: about 34 seconds on 4 processor cores with 1024
-picture tokens, about 8 seconds with 256. Free machines are often slower than that.
+Take the file with `PQ2_0` in its name. Without a graphics card one step takes about 8 seconds on 4 processor cores with 256 picture
+tokens, and about 34 seconds with 1024. Free machines are often slower than that, and then 1024 runs into the time limit.
+
+Do not let the untouched model work alone. On made-up screens it pressed the wrong thing in 9 of 40 cases and was sure of it.
 
 ## If something is wrong
 

@@ -3,7 +3,9 @@ from the first stage to the last. Needs torch, numpy and Chromium; two tests als
 from __future__ import annotations
 
 import json
+import re
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -164,7 +166,7 @@ def test_the_whole_run_and_going_on_after_a_break(real_server, tmp_path, capsys,
         for name in names:
             main([name, "--cpu", "--out", str(into), "--cache", str(cache), "--inputs", str(inputs), "--base-dir", str(base),
                   "--train", "24", "--eval", "8", "--image-tokens", "64", "--threshold", "4", "--vote", "1", "--min-steps", "4",
-                  "--check-every", "12", "--check-count", "4", "--disk", "0.5", "--epochs", epochs, "--hours", "0.2"])
+                  "--check-every", "12", "--check-count", "4", "--disk", "0.5", "--max-gap", "0.15", "--epochs", epochs, "--hours", "0.2"])
     stage("check", "base", "data", "match", "before", "learn", "export", "after", "report")
     said = capsys.readouterr().out
     assert json.loads((out / "base.json").read_text())["model"]["name"] == "tiny-PQ2_0.gguf"
@@ -179,3 +181,13 @@ def test_the_whole_run_and_going_on_after_a_break(real_server, tmp_path, capsys,
     stage("base", "learn", into=tmp_path / "second", inputs=tmp_path / "inputs", epochs="2")
     said = capsys.readouterr().out
     assert "Going on at step 24" in said and json.loads((tmp_path / "second" / "training.json").read_text())["step"] == 48
+
+
+def test_the_notebook_uses_the_same_picture_size_as_the_hub():
+    """Training and the hub must scale screenshots alike. The notebook has its own copy of the number."""
+    from skydive.pilot.prompt import IMAGE_TOKENS
+
+    cells = json.loads((Path(__file__).parents[2] / "train" / "skydive_pilot_kaggle.ipynb").read_text(encoding="utf-8"))["cells"]
+    code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
+    assert re.findall(r"^IMAGE_TOKENS = (\d+)", code, re.M) == [str(IMAGE_TOKENS)]
+    assert '"--image-tokens", IMAGE_TOKENS' in code

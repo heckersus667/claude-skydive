@@ -29,7 +29,7 @@ your iPhone ── web app ──►  the hub  ──►  cloud browser
 | The connector in the real Claude app | not tried yet. Tested with the official MCP client, which signs in the same way |
 | Web app in Safari on a real iPhone | not tried yet. Tested in Chromium at iPhone sizes |
 | a-Shell mini | not tried on a phone yet |
-| **The trained pilot model** | **does not exist yet.** The training is ready and tested with a tiny random model. Until you train it, the pilot is a set of simple rules that find a button by its name |
+| **The trained pilot model** | **does not exist yet.** The training is ready. It was run from start to end only with a tiny random model, and its match check also with the real one. Until you train it, the pilot is a set of simple rules that find a button by its name |
 
 iOS lets no app tap inside other apps. So nothing here can control your iPhone from the iPhone alone.
 

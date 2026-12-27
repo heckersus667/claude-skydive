@@ -12,8 +12,10 @@ from typing import Any, Iterable
 from skydive.types import Action, Element
 
 # Every screenshot is scaled to about this many image tokens (one token covers 32x32 pixels).
-# llama.cpp warns that this model family needs about 1024 tokens to find things on an image.
-IMAGE_TOKENS = 1024
+# Small on purpose: without a graphics card a step then takes about 8 seconds instead of 34. llama.cpp warns that this model
+# family wants about 1024 to find things on an image alone, but most screens also send a list of their controls.
+# Training and the hub must use the same number.
+IMAGE_TOKENS = 256
 MAX_CONTROLS = 20        # controls listed in the prompt
 MAX_HISTORY = 6          # earlier actions listed in the prompt
 MAX_LABEL = 60
