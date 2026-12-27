@@ -1,0 +1,89 @@
+/* Liquid Glass: the sky behind everything, the glass that floats on it, and how it moves.
+   Only bars, buttons and sheets blur what is behind them. Cards are plain see-through, which keeps an iPhone cool. */
+:root {
+  --sky-1: #c6dffb; --sky-2: #e4effb; --sky-3: #fbeadd;
+  --glow-1: rgb(255 255 255 / .75); --glow-2: rgb(150 214 255 / .5); --glow-3: rgb(214 200 255 / .45);
+  --glass: rgb(248 252 255 / .66); --glass-thick: rgb(236 244 253 / .85);
+  --rim: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .95), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .7), inset 0 0 0 .5px rgb(255 255 255 / .55), inset 0 9px 16px -12px rgb(255 255 255 / .9);
+  --lift: 0 1px 2px rgb(14 44 88 / .1), 0 10px 28px rgb(14 44 88 / .17);
+  --card-rim: inset 0 0 0 .5px rgb(255 255 255 / .8), 0 1px 1px rgb(14 44 88 / .04), 0 6px 20px rgb(14 44 88 / .06);
+  --lens: rgb(255 255 255 / .72);
+  --spring: cubic-bezier(.3, 1.45, .5, 1);
+  --top-h: 60px; --bottom-h: 82px;     /* measured by viewport.js */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky-1: #081226; --sky-2: #0c1a32; --sky-3: #241a35;
+    --glow-1: rgb(60 110 190 / .3); --glow-2: rgb(22 120 150 / .26); --glow-3: rgb(120 70 160 / .24);
+    --glass: rgb(34 50 74 / .62); --glass-thick: rgb(20 31 49 / .86);
+    --rim: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .5), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .26), inset 0 0 0 .5px rgb(255 255 255 / .14), inset 0 9px 16px -12px rgb(255 255 255 / .3);
+    --lift: 0 1px 2px rgb(0 0 0 / .3), 0 12px 30px rgb(0 0 0 / .42);
+    --card-rim: inset 0 0 0 .5px rgb(255 255 255 / .13), 0 6px 20px rgb(0 0 0 / .16);
+    --lens: rgb(255 255 255 / .12);
+  }
+}
+
+/* The colour on html keeps the browser from moving the sky to the page behind, which has no height here. */
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(60% 34% at 18% 12%, var(--glow-1), transparent 70%),
+    radial-gradient(70% 40% at 96% 38%, var(--glow-2), transparent 72%),
+    radial-gradient(80% 40% at 6% 78%, var(--glow-3), transparent 72%),
+    linear-gradient(to bottom, var(--sky-1), var(--sky-2) 52%, var(--sky-3)) var(--bg);
+}
+
+/* The material */
+.stop, .picker, .tabs, .composer, .waiting, .banner, .sheet, .login-card {
+  -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: var(--rim), var(--lift);
+}
+.picker, .tabs, .composer, .login-card, .banner.demo { background: var(--glass); }
+.sheet { background: var(--glass-thick); -webkit-backdrop-filter: blur(34px) saturate(1.7); backdrop-filter: blur(34px) saturate(1.7); }
+.group, .card, .copy, .exact { box-shadow: var(--card-rim); }
+.btn, .round { box-shadow: var(--card-rim); }
+.btn.primary, .btn.danger, .stop, .say .go, .waiting {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / .16), transparent 46%);
+  box-shadow: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .6), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .3), var(--lift);
+}
+.segmented [aria-checked="true"] { box-shadow: var(--rim), 0 2px 8px rgb(14 44 88 / .16); }
+
+/* What scrolls fades into a blur behind the header instead of ending at a line. */
+.app::before {
+  content: ""; position: absolute; z-index: 11; inset: 0 0 auto; height: calc(var(--top-h) + 14px); pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky-1), transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+/* The Fly page does not scroll, so nothing has to fade there. */
+.app:has(#tab-fly:not([hidden]))::before { display: none; }
+.sheet-shade { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px); mask-image: linear-gradient(to bottom, transparent, #000 56px); }
+
+/* The bar at the bottom floats, and a lens glides to the chosen tab. */
+.lens {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 27px; pointer-events: none;
+  background: var(--lens); box-shadow: var(--rim), 0 2px 10px rgb(14 44 88 / .14);
+  transform: translateX(calc(var(--at, 0) * 100%)); transition: transform .42s var(--spring);
+}
+
+/* Glass gives a little under the finger. */
+.btn, .round, .stop, .picker, .segmented button, .keys button { transition: transform .32s var(--spring), filter .2s; }
+.btn:active, .round:active, .stop:active, .picker:active { transform: scale(1.045); filter: brightness(1.07); }
+.btn.big:active, .row:active { transform: scale(.985); }
+.row { transition: transform .32s var(--spring); }
+.btn:disabled:active { transform: none; filter: none; }
+
+/* For people who need calm, solid surfaces */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass: #f7fafe; --glass-thick: #eaf1f9; --card: #ffffff; --lens: #dbe7f5; --glow-1: transparent; --glow-2: transparent; --glow-3: transparent; }
+  .stop, .picker, .tabs, .composer, .waiting, .banner, .sheet, .login-card, .app::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .picker, .tabs, .composer, .sheet, .group, .card { outline: 1px solid var(--ink-2); outline-offset: -1px; }
+  .app::before { background: var(--sky-1); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark), (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --glass: #1b2a3f; --glass-thick: #131f31; --card: #1d2a3b; --lens: #35496a; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .picker, .tabs, .composer, .sheet, .login-card { background: var(--bg); }
+  .app::before { background: var(--sky-1); }
+}

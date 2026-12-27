@@ -94,6 +94,6 @@ export default {
   "ashell.text": "Installiert und öffnet diese Seite",
   "ashell.what": "a-Shell mini ist eine kleine Terminal-App. Auf dem iPhone installiert sie Skydive, prüft den Hub und öffnet diese Seite.",
   "ashell.1": "Lade a-Shell mini aus dem App Store.", "ashell.2": "Führe die zwei Installationszeilen von der Projektseite aus.",
-  "ashell.3": "Tippe skydive und drücke Return.",
+  "ashell.3": "Tippe auf der Seite, die sich öffnet, auf Installieren. Später genügt der Befehl skydive.",
   "ashell.note": "Sie kann nicht in anderen Apps tippen und Claude erreicht sie nicht von außen. Das macht der Hub.",
 };

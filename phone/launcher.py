@@ -31,6 +31,7 @@ skydive demo       try the page without a hub
 skydive hub        change the address of your hub
 skydive check      see if the hub answers
 skydive home       how to put it on the Home Screen
+skydive setup      the installer page: version, address, demo, delete
 skydive update     get the newest version
 skydive remove     delete it from this phone""",
         "ask": "Address of your hub (like https://my-hub.example): ",
@@ -42,6 +43,8 @@ skydive remove     delete it from this phone""",
         "anyway": "Press return to open it anyway, or type a new address: ",
         "demo": "The demo runs at {url}\nIt runs only while a-Shell is open. Swipe from the left edge to come back here.\nPress return to end the demo.",
         "no_demo": "The demo files are missing. Run: skydive update",
+        "setup": "The installer page runs at {url}\nTo come back here, swipe from the left edge. To end it, tap Close in its settings or press Ctrl-C.\nIf no page opens, type: python3 ~/Documents/install.py --text",
+        "setup_end": "The installer page is closed.",
         "end": "Demo ended.", "sure": "Delete Skydive from this phone? Type yes: ", "gone": "Deleted.", "kept": "Nothing was deleted.",
         "home": "In Safari: tap Share (on newer iPhones behind the three dots), then Add to Home Screen, then Add.\nFor a button that runs this command: open the Shortcuts app, add the a-Shell action Execute Command,\ntype skydive, and add the shortcut to the Home Screen.",
     },
@@ -51,6 +54,7 @@ skydive demo       die Seite ohne Hub ausprobieren
 skydive hub        die Adresse deines Hubs ändern
 skydive check      prüfen, ob der Hub antwortet
 skydive home       so kommt es auf den Home-Bildschirm
+skydive setup      die Installer-Seite: Version, Adresse, Demo, Löschen
 skydive update     die neueste Version holen
 skydive remove     von diesem iPhone löschen""",
         "ask": "Adresse deines Hubs (zum Beispiel https://mein-hub.example): ",
@@ -62,6 +66,8 @@ skydive remove     von diesem iPhone löschen""",
         "anyway": "Return drücken, um sie trotzdem zu öffnen, oder eine neue Adresse eingeben: ",
         "demo": "Die Demo läuft unter {url}\nSie läuft nur, solange a-Shell offen ist. Wische vom linken Rand, um hierher zurückzukommen.\nReturn drücken beendet die Demo.",
         "no_demo": "Die Demo-Dateien fehlen. Führe aus: skydive update",
+        "setup": "Die Installer-Seite läuft unter {url}\nZurück hierher kommst du mit einem Wisch vom linken Rand. Zum Beenden tippe in den Einstellungen auf Schließen oder drücke Ctrl-C.\nWenn sich keine Seite öffnet, tippe: python3 ~/Documents/install.py --text",
+        "setup_end": "Die Installer-Seite ist geschlossen.",
         "end": "Demo beendet.", "sure": "Skydive von diesem iPhone löschen? Tippe ja: ", "gone": "Gelöscht.", "kept": "Es wurde nichts gelöscht.",
         "home": "In Safari: auf Teilen tippen (auf neueren iPhones hinter den drei Punkten), dann Zum Home-Bildschirm, dann Hinzufügen.\nFür einen Knopf, der diesen Befehl startet: Kurzbefehle-App öffnen, die a-Shell-Aktion Execute Command hinzufügen,\nskydive eintippen und den Kurzbefehl auf den Home-Bildschirm legen.",
     },
@@ -219,20 +225,32 @@ def demo(port: int = 8377, wait=input) -> int:
     return 0
 
 
+def delete_files() -> None:
+    (documents() / "bin" / "skydive").unlink(missing_ok=True)
+    shutil.rmtree(documents() / "claude-skydive", ignore_errors=True)
+
+
 def remove() -> int:
     if input(say("sure")).strip().lower() not in ("yes", "ja"):
         print(say("kept"))
         return 1
-    (documents() / "bin" / "skydive").unlink(missing_ok=True)
-    shutil.rmtree(documents() / "claude-skydive", ignore_errors=True)
+    delete_files()
     print(say("gone"))
     return 0
 
 
 def update() -> int:
+    if in_ashell():
+        return setup(download=True)
     sys.path.insert(0, str(HERE))
     import install
     return install.main([])
+
+
+def setup(download: bool = False) -> int:
+    sys.path.insert(0, str(HERE))
+    import setup_server
+    return setup_server.main(download=download)
 
 
 def main(argv: list[str]) -> int:
@@ -259,6 +277,8 @@ def main(argv: list[str]) -> int:
         return 0
     if command == "update":
         return update()
+    if command == "setup":
+        return setup()
     if command == "remove":
         return remove()
     print(say("help"))

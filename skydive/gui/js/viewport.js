@@ -18,3 +18,21 @@ export function followViewport() {
   document.addEventListener("focusout", () => setTimeout(() => { scrollTo(0, 0); apply(); }, 60));
   apply();
 }
+
+// The pages reach under the floating bars, so they have to know how tall the bars are right now.
+export function measureBars(app) {
+  const root = document.documentElement;
+  const outer = (selector) => {
+    const node = app.querySelector(`:scope > ${selector}`);
+    if (!node?.offsetHeight) return 0;
+    const style = getComputedStyle(node);
+    return node.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+  };
+  const measure = () => {
+    root.style.setProperty("--top-h", `${Math.ceil(outer(".top") + outer(".banner"))}px`);
+    root.style.setProperty("--bottom-h", `${Math.ceil(outer(".waiting") + outer(".tabs"))}px`);
+  };
+  const watch = new ResizeObserver(measure);
+  for (const node of app.querySelectorAll(":scope > .top, :scope > .banner, :scope > .waiting, :scope > .tabs")) watch.observe(node);
+  measure();
+}

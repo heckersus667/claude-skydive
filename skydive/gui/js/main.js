@@ -13,11 +13,12 @@ import { mountActivity } from "./tabs/activity.js";
 import { mountFly } from "./tabs/fly.js";
 import { mountScreens } from "./tabs/screens.js";
 import { mountSettings } from "./tabs/settings.js";
-import { followViewport } from "./viewport.js";
+import { followViewport, measureBars } from "./viewport.js";
 
 const TABS = [["fly", mountFly], ["screens", mountScreens], ["activity", mountActivity], ["settings", mountSettings]];
 const app = document.getElementById("app");
 let built = false;
+let lens;
 
 function build() {
   built = true;
@@ -26,7 +27,8 @@ function build() {
   const stop = h("button", { type: "button", class: "stop", onclick: stopEverything });
   const banner = h("div", { class: "banner", role: "status" });
   const main = h("main", {});
-  const nav = h("nav", { class: "tabs", "aria-label": t("tabs") });
+  lens = h("i", { class: "lens", "aria-hidden": "true" });
+  const nav = h("nav", { class: "tabs", "aria-label": t("tabs") }, lens);
 
   for (const [id, mount] of TABS) {
     const section = h("section", { id: `tab-${id}`, class: `tab tab-${id}`, "aria-label": t(`tab.${id}`), hidden: true });
@@ -39,6 +41,7 @@ function build() {
 
   fill(app, h("header", { class: "top" }, title, picker, stop), banner, main, nav);
   mountApprovals(app, goTo);
+  measureBars(app);
 
   const paint = () => {
     const stopped = Boolean(store.hub?.stopped);
@@ -104,8 +107,17 @@ function goTo(tab, screen) {
     if (item.dataset.tab === tab) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   }
+  glide(TABS.findIndex(([id]) => id === tab));
   update({ tab });
   if (location.hash !== `#${tab}`) history.replaceState(null, "", `#${tab}`);
+}
+
+// The lens under the chosen tab glides over and stretches a little on the way, like a drop.
+function glide(to) {
+  const from = Number(lens.style.getPropertyValue("--at") || to);
+  lens.style.setProperty("--at", to);
+  if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  lens.animate({ scale: ["1 1", "1.16 .9", ".97 1.04", "1 1"] }, { duration: 420, easing: "ease-out" });
 }
 
 const readHash = () => goTo(location.hash.slice(1));

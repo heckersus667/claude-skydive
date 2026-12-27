@@ -1,24 +1,24 @@
 /* Colours, type and the frame of the app: header, tabs, login. */
 :root {
   color-scheme: light dark;
-  --bg: #e8eef5; --card: #ffffff; --well: #dbe4ee; --ink: #0c1a2a; --ink-2: #48596b; --line: #d3dde8;
-  --accent: #0a5fc2; --on-accent: #ffffff; --accent-soft: #d9e7f8;
+  --bg: #dfebfa; --card: rgb(255 255 255 / .62); --well: rgb(24 66 118 / .1); --ink: #0a1828; --ink-2: #3a4a5c; --line: rgb(24 60 104 / .15);
+  --accent: #0a57b4; --on-accent: #ffffff; --accent-soft: rgb(10 95 194 / .13);
   --stop: #c8201a; --on-stop: #ffffff; --stop-soft: #fbe3e1;
   --ok: #0f6b45; --ok-soft: #d8efe4; --warn: #7a4a00; --warn-soft: #fbeccd;
   --claude: #9a4520; --claude-soft: #f7e3d9; --pilot: #0a6762; --pilot-soft: #d5eeec; --hub: #4d5d6e; --hub-soft: #e1e8ef;
-  --pick: #ffffff; --stage: #0f1a27; --shade: rgb(8 18 30 / .45);
+  --pick: rgb(255 255 255 / .9); --stage: #0f1a27; --shade: rgb(8 24 48 / .26);
   --round: ui-rounded, -apple-system, system-ui, "Inter", "Segoe UI", sans-serif;
-  --r: 16px; --gap: 16px;
+  --r: 24px; --gap: 16px;
   --left: max(var(--gap), env(safe-area-inset-left)); --right: max(var(--gap), env(safe-area-inset-right));
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b121b; --card: #17212d; --well: #223040; --ink: #ecf2f8; --ink-2: #a5b5c6; --line: #2a3747;
-    --accent: #72b4ff; --on-accent: #06203e; --accent-soft: #17334f;
+    --bg: #0c1930; --card: rgb(255 255 255 / .075); --well: rgb(255 255 255 / .085); --ink: #eef4fa; --ink-2: #b0bfd0; --line: rgb(255 255 255 / .13);
+    --accent: #9fcdff; --on-accent: #06203e; --accent-soft: rgb(114 180 255 / .19);
     --stop: #d42f28; --on-stop: #ffffff; --stop-soft: #46201f;
     --ok: #6fd6a4; --ok-soft: #143828; --warn: #f3c46b; --warn-soft: #3b2d11;
     --claude: #f3a987; --claude-soft: #43281c; --pilot: #6ad3cb; --pilot-soft: #133a39; --hub: #b2c0cf; --hub-soft: #28343f;
-    --pick: #41536a; --stage: #05090e; --shade: rgb(0 0 0 / .6);
+    --pick: rgb(255 255 255 / .2); --stage: #05090e; --shade: rgb(0 4 12 / .45);
   }
 }
 
@@ -28,7 +28,7 @@ html { font-size: 17px; -webkit-text-size-adjust: 100%; touch-action: manipulati
 @supports (font: -apple-system-body) { html { font: -apple-system-body; } }
 body {
   margin: 0; position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
-  background: var(--bg); color: var(--ink);
+  background: var(--bg); color: var(--ink);   /* the sky is in glass.css */
   font-family: -apple-system, system-ui, "Inter", "Segoe UI", sans-serif; line-height: 1.35;
   -webkit-tap-highlight-color: transparent;
 }
@@ -51,11 +51,11 @@ h2[tabindex]:focus { outline: none; }
 /* Header. Stop never leaves this place. */
 .top {
   position: relative; z-index: 30; flex: none; display: flex; align-items: center; gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 8px) var(--right) 8px var(--left); background: var(--bg);
+  padding: calc(env(safe-area-inset-top) + 8px) var(--right) 8px var(--left);
 }
 .title { flex: 1; min-width: 0; font: 700 min(1.65rem, 6vw)/1.2 var(--round); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picker {
-  flex: 0 1 auto; min-width: 0; min-height: 44px; margin-right: auto; display: flex; align-items: center; gap: 8px;
+  flex: 0 1 auto; min-width: 0; min-height: 44px; margin-right: auto; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 8px;
   font: 700 clamp(1rem, 5vw, 1.2rem)/1.2 var(--round);
 }
 .picker span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -66,10 +66,9 @@ h2[tabindex]:focus { outline: none; }
   flex: none; min-height: 44px; padding: 0 clamp(10px, 4vw, 16px) 0 clamp(8px, 3vw, 12px); display: flex; align-items: center; gap: 6px;
   border-radius: 22px; background: var(--stop); color: var(--on-stop); font: 700 1rem/1 var(--round);
 }
-.stop:active { filter: brightness(.85); }
 .stop:disabled { background: var(--stop-soft); color: var(--ink); cursor: default; }
 
-.banner { flex: none; margin: 0 var(--right) 8px var(--left); padding: 6px 14px; min-height: 36px; display: flex; align-items: center; gap: 10px; border-radius: 12px; font-size: .88rem; font-weight: 600; }
+.banner { flex: none; margin: 0 var(--right) 8px var(--left); padding: 6px 14px; min-height: 36px; display: flex; align-items: center; gap: 10px; position: relative; z-index: 12; border-radius: 20px; font-size: .88rem; font-weight: 600; }
 .banner:empty { display: none; }
 .banner span { flex: 1; }
 .banner .btn { flex: none; }
@@ -78,27 +77,29 @@ h2[tabindex]:focus { outline: none; }
 .banner.stopped { background: var(--stop-soft); color: var(--ink); padding-right: 6px; }
 .banner.demo { background: var(--hub-soft); color: var(--hub); min-height: 28px; justify-content: center; text-align: center; }
 
-main { flex: 1; min-height: 0; position: relative; }
+/* The pages reach under the floating bars. What must stay visible keeps clear of them by padding. */
+main { flex: 1; min-height: 0; position: relative; margin: calc(-1 * var(--top-h)) 0 calc(-1 * var(--bottom-h)); }
 .tab { position: absolute; inset: 0; }
-.scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--right) 28px var(--left); }
+.scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--top-h) + 4px) var(--right) calc(var(--bottom-h) + 24px) var(--left); scroll-padding: calc(var(--top-h) + 8px) 0 calc(var(--bottom-h) + 12px); }
 .scroll > * { max-width: 640px; margin-inline: auto; }
 
 .tabs {
-  order: 2; flex: none; display: flex; background: var(--card); border-top: 1px solid var(--line);
-  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  order: 2; flex: none; position: relative; z-index: 15; display: flex; padding: 4px; border-radius: 31px;
+  width: calc(100% - var(--left) - var(--right)); max-width: 460px; margin: 4px auto max(10px, calc(env(safe-area-inset-bottom) - 6px));
 }
 .tabs button {
-  flex: 1; min-width: 0; min-height: 52px; padding: 6px 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: var(--ink-2); font: 600 clamp(10.5px, .64rem, 3.3vw)/1.2 var(--round);
+  flex: 1; min-width: 0; min-height: 54px; padding: 6px 1px 5px; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--ink-2); font: 600 clamp(10.5px, .64rem, 2.9vw)/1.2 var(--round);
 }
 .tabs span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs [aria-current] { color: var(--accent); }
 .tabs [aria-current] .icon { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+@media (max-width: 340px) { .tabs { width: calc(100% - 16px); padding-inline: 3px; } }
 /* The keyboard needs the room. */
 .keyboard .tabs { display: none; }
 
 .login { position: absolute; top: var(--app-top, 0); left: 0; right: 0; height: var(--app-h, 100dvh); overflow-y: auto; display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px); }
-.login-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+.login-card { width: 100%; max-width: 380px; padding: 26px 20px 22px; border-radius: 34px; display: flex; flex-direction: column; gap: 10px; }
 .login-card img { align-self: center; border-radius: 20px; }
 .login-card h1 { text-align: center; font: 700 1.7rem/1.2 var(--round); }
 .login-host { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 14px; color: var(--ink-2); font-size: .88rem; overflow-wrap: anywhere; }
@@ -106,7 +107,7 @@ main { flex: 1; min-height: 0; position: relative; }
 
 .toast {
   position: fixed; z-index: 60; left: 50%; top: calc(var(--app-top, 0px) + env(safe-area-inset-top) + 64px); transform: translate(-50%, -12px);
-  width: max-content; max-width: min(92vw, 460px); padding: 12px 16px; border-radius: 14px;
+  width: max-content; max-width: min(92vw, 460px); padding: 12px 18px; border-radius: 24px;
   background: var(--ink); color: var(--bg); font-size: .92rem; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }

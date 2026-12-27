@@ -10,7 +10,7 @@
 | `skydive/pilot` | the pilot: the prompt, the client for llama-server, simple rules as a fallback, and the patch format |
 | `skydive/gui` | the web app. Plain HTML, CSS and JavaScript, nothing to build, English and German |
 | `skydive/host.py` | the program for a PC or Mac. It dials out to the hub, so nothing has to be opened |
-| `phone` | the `skydive` command for a-Shell mini, with a demo |
+| `phone` | for a-Shell mini: the installer with its page, the `skydive` command, and a demo |
 | `train` | makes the training screens and trains the pilot |
 
 ## One flight

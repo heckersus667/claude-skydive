@@ -69,7 +69,7 @@ def skydive(docs, *args, typed="", **more):
 def test_install_puts_only_the_page_and_the_launcher_on_the_phone(docs, archive, capsys):
     assert installer.main([str(archive)]) == 0
     home = docs / "claude-skydive"
-    assert sorted(p.name for p in home.iterdir()) == ["gui", "phone"]
+    assert sorted(p.name for p in home.iterdir()) == ["gui", "phone", "version.json"]
     assert (home / "gui" / "index.html").read_bytes() == (ROOT / "skydive/gui/index.html").read_bytes()
     assert not list(home.rglob("core.py"))
     assert os.access(docs / "bin" / "skydive", os.X_OK)
@@ -113,6 +113,7 @@ def test_a_huge_zip_is_refused(docs, archive, monkeypatch, capsys):
 
 
 def test_no_other_package_is_needed():
+    ours = {file.stem for file in (ROOT / "phone").glob("*.py")}
     for file in (ROOT / "phone").rglob("*.py"):
         if file.name == "make_scenes.py":   # only used by developers
             continue
@@ -120,7 +121,7 @@ def test_no_other_package_is_needed():
             words = line.split()
             if line.startswith(("import ", "from ")) and not words[1].startswith("."):
                 for name in line.removeprefix("import ").split(",") if words[0] == "import" else [words[1]]:
-                    assert name.split()[0].split(".")[0] in sys.stdlib_module_names, f"{file.name}: {line}"
+                    assert name.split()[0].split(".")[0] in sys.stdlib_module_names | ours, f"{file.name}: {line}"
 
 
 # ---- the address ----

@@ -94,6 +94,6 @@ export default {
   "ashell.text": "Installer and shortcut to this page",
   "ashell.what": "a-Shell mini is a small terminal app. On the phone it installs Skydive, checks the hub and opens this page.",
   "ashell.1": "Get a-Shell mini from the App Store.", "ashell.2": "Run the two install lines from the project page.",
-  "ashell.3": "Type skydive and press return.",
+  "ashell.3": "Tap Install on the page that opens. Later, type skydive.",
   "ashell.note": "It cannot tap inside other apps, and Claude cannot reach it from outside. The hub does that work.",
 };

@@ -1,7 +1,10 @@
 """Does it fit and can it be used: small and large iPhones, light and dark, English and German, big text."""
 from __future__ import annotations
 
+import io
+
 import pytest
+from PIL import Image
 
 from test_page import tab
 
@@ -29,7 +32,7 @@ CHECK = """() => {
   return problems;
 }"""
 
-# WCAG contrast of every visible text against the first solid colour behind it.
+# WCAG contrast of every visible text. See-through surfaces are mixed with what is behind them, down to the first solid colour.
 CONTRAST = """() => {
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
   const rgba = (color) => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = color; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data]; };
@@ -39,10 +42,15 @@ CONTRAST = """() => {
   while (walker.nextNode()) {
     const n = walker.currentNode.parentElement;
     if (!walker.currentNode.data.trim() || !n.checkVisibility({ opacityProperty: true }) || n.closest('[inert], :disabled, script, noscript, .toast, option')) continue;
-    let back = n;
-    while (back && rgba(getComputedStyle(back).backgroundColor)[3] < 255) back = back.parentElement;
+    const layers = [];
+    for (let back = n; back; back = back.parentElement) {
+      const color = rgba(getComputedStyle(back).backgroundColor);
+      layers.push(color);
+      if (color[3] === 255) break;
+    }
+    const behind = layers.reverse().reduce((under, [r, g, b, a]) => [r, g, b].map((v, i) => v * a / 255 + (under[i] ?? 255) * (1 - a / 255)), []);
     const style = getComputedStyle(n);
-    const [a, b] = [light(rgba(style.color)), light(rgba(getComputedStyle(back ?? document.body).backgroundColor))].sort((x, y) => y - x);
+    const [a, b] = [light(rgba(style.color)), light(behind)].sort((x, y) => y - x);
     const ratio = (a + .05) / (b + .05);
     const big = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.6 && style.fontWeight >= 700);
     if (ratio < (big ? 3 : 4.5)) problems.add(`${ratio.toFixed(2)} ${walker.currentNode.data.trim().slice(0, 30)}`);
@@ -160,6 +168,39 @@ def test_contrast(phone, hub, shot, dark):
     page.wait_for_selector(".banner.stopped")
     look("stopped")
     assert found == {}
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_text_can_be_read_everywhere_on_the_sky(phone, dark):
+    """The sky has many colours. This looks at the real pixels, not at the style sheet."""
+    page = phone(dark=dark)
+    page.evaluate("() => { document.getElementById('app').style.visibility = 'hidden'; }")
+    picture = Image.open(io.BytesIO(page.screenshot())).convert("RGB").resize((39, 84))
+    inks = page.evaluate("""() => ['--ink', '--ink-2', '--accent'].map((name) => {
+      const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+      pen.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name);
+      pen.fillRect(0, 0, 1, 1);
+      return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3); })""")
+
+    def light(color):
+        parts = [v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in color]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+    sky = [light(picture.getpixel((x, y))) for x in range(39) for y in range(84)]
+    assert max(sky) - min(sky) > 0.005, "the sky is not painted"
+    for ink in map(light, inks):
+        assert min((max(ink, s) + 0.05) / (min(ink, s) + 0.05) for s in sky) >= 4.5
+
+
+def test_the_last_row_can_be_scrolled_out_from_under_the_bar(phone):
+    """The pages reach under the floating bars. The first and the last thing must still come free."""
+    page = phone(size={"width": 375, "height": 667})
+    for name in ("screens", "settings"):
+        tab(page, name)
+        box = page.locator(f"#tab-{name} .scroll")
+        assert box.locator("> *").first.bounding_box()["y"] >= page.locator(".banner").bounding_box()["y"] + page.locator(".banner").bounding_box()["height"]
+        box.evaluate("(node) => { node.scrollTop = node.scrollHeight; }")
+        last = box.locator("> *").last.bounding_box()
+        assert last["y"] + last["height"] <= page.locator(".tabs").bounding_box()["y"]
 
 
 def test_keyboard_keeps_stop_and_text_box_in_view(phone):

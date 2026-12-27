@@ -40,4 +40,5 @@ These projects are under the MIT license. Its text is below.
 
 - **Skydive** by OpenAI: a fast model that watches the screen while a larger one plans.
 - **[Freefall](https://github.com/walidboulanouar/freefall)** (MIT): an open project with the same goal. We studied it. No code of it is in this project.
-- **ESign**: the layout of the iPhone page, with cards and a bar at the bottom.
+- **ESign**: the layout of the installer page for a-Shell, with lists, segments and a bar at the bottom.
+- **Liquid Glass** by Apple: the look of the web app. It is drawn with plain CSS here, nothing of Apple is included.
