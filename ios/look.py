@@ -30,7 +30,9 @@ const check = %s;
 const box = (what) => { const r = document.querySelector(what).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10); };
 const found = { window: [innerWidth, innerHeight], agent: navigator.userAgent, problems: {} };
 try {
-  while (!document.querySelector(".stage-box:not(.empty)")) await sleep(100);
+  // The simulator is slow: wait until the live picture is really drawn, at most half a minute.
+  const drawn = () => { const p = document.querySelector(".stage-box:not(.empty) .picture"); return p && p.width > 16 && p.getBoundingClientRect().height > 0; };
+  for (let i = 0; i < 300 && !drawn(); i++) await sleep(100);
   found.opened_with = location.hash;
   document.querySelector("[data-tab=fly]").click();
   await sleep(800);
