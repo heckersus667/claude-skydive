@@ -7,16 +7,18 @@ struct HubScreen: View {
     let leave: () -> Void
     @State private var trouble: String?
     @State private var tries = 0
+    @State private var loading = true
 
     var body: some View {
         ZStack {
             Sky()
-            HubPage(place: place, leave: leave, trouble: { trouble = $0 }).id(tries).ignoresSafeArea()
+            HubPage(place: place, leave: leave, trouble: { trouble = $0 }, opened: { loading = false }).id(tries).ignoresSafeArea()
+            if loading { ProgressView().controlSize(.large) }
             if let trouble {
                 Sky()
                 VStack(spacing: 18) {
                     Text(trouble).font(.headline)
-                    Button { self.trouble = nil; tries += 1 } label: { Text(say("again")).frame(maxWidth: .infinity, minHeight: 34) }.mainButton()
+                    Button { self.trouble = nil; loading = true; tries += 1 } label: { Text(say("again")).frame(maxWidth: .infinity, minHeight: 34) }.mainButton()
                     Button(action: leave) { Text(say("change")).frame(maxWidth: .infinity, minHeight: 34) }.sideButton()
                 }
                 .multilineTextAlignment(.center)
@@ -34,13 +36,14 @@ struct HubPage: UIViewRepresentable {
     let place: Place
     let leave: () -> Void
     let trouble: (String) -> Void
+    let opened: () -> Void
 
     private var start: URL {
         if case .hub(let url) = place { return url }
         return Self.demoStart
     }
 
-    func makeCoordinator() -> Guide { Guide(start: start, leave: leave, trouble: trouble) }
+    func makeCoordinator() -> Guide { Guide(start: start, leave: leave, trouble: trouble, opened: opened) }
 
     func makeUIView(context: Context) -> WKWebView {
         let setup = WKWebViewConfiguration()
@@ -85,11 +88,13 @@ final class Guide: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessage
     private let start: URL
     private let leave: () -> Void
     private let trouble: (String) -> Void
+    private let opened: () -> Void
 
-    init(start: URL, leave: @escaping () -> Void, trouble: @escaping (String) -> Void) {
+    init(start: URL, leave: @escaping () -> Void, trouble: @escaping (String) -> Void, opened: @escaping () -> Void) {
         self.start = start
         self.leave = leave
         self.trouble = trouble
+        self.opened = opened
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -118,12 +123,13 @@ final class Guide: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessage
 
     func webView(_ page: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let error = error as NSError
-        if error.code == NSURLErrorCancelled || error.domain == "WebKitErrorDomain" { return }     // stopped by the rules above
+        // Stopped by the rules above. They have already said why.
+        if (error.domain, error.code) == (NSURLErrorDomain, NSURLErrorCancelled) || (error.domain, error.code) == ("WebKitErrorDomain", 102) { return }
         trouble(say("down"))
     }
 
     func webView(_ page: WKWebView, didFinish navigation: WKNavigation!) {
-        NSLog("Skydive: page is open")
+        opened()
     }
 
     /// iOS may end the page in the background to save memory.

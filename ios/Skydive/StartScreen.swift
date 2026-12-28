@@ -19,15 +19,15 @@ struct StartScreen: View {
                         .accessibilityHidden(true)
                     VStack(spacing: 6) {
                         Text("Skydive").font(.largeTitle.bold())
-                        Text(say("lead")).foregroundStyle(.secondary)
+                        Text(say("lead")).foregroundStyle(Color.soft)
                     }
                     card
                     VStack(spacing: 10) {
                         Button { open(.demo) } label: { Text(say("demo")).frame(maxWidth: .infinity, minHeight: 34) }
                             .sideButton()
-                        Text(say("demo.note")).font(.footnote).foregroundStyle(.secondary)
+                        Text(say("demo.note")).font(.footnote).foregroundStyle(Color.soft)
                     }
-                    Text(say("limits")).font(.footnote).foregroundStyle(.secondary)
+                    Text(say("limits")).font(.footnote).foregroundStyle(Color.soft)
                 }
                 .multilineTextAlignment(.center)
                 .padding(24)
@@ -42,7 +42,7 @@ struct StartScreen: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(say("address")).font(.subheadline.weight(.semibold))
-            TextField("https://my-hub.example", text: $address)
+            TextField("", text: $address, prompt: Text(verbatim: "https://my-hub.example").foregroundColor(.soft))
                 .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .submitLabel(.go).focused($typing).onSubmit(connect)
                 .accessibilityLabel(say("address"))
@@ -59,7 +59,7 @@ struct StartScreen: View {
                 .frame(maxWidth: .infinity, minHeight: 34)
             }
             .mainButton()
-            .disabled(checking || address.trimmingCharacters(in: .whitespaces).isEmpty)
+            .allowsHitTesting(!checking)
         }
         .multilineTextAlignment(.leading)
         .padding(18)
@@ -86,6 +86,11 @@ struct StartScreen: View {
             }
         }
     }
+}
+
+extension Color {
+    /// Quieter than the main text, but still easy to read on the sky.
+    static let soft = Color.primary.opacity(0.7)
 }
 
 /// The same sky as behind the web page.

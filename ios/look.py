@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import json
+import re
+import socket
 import subprocess
 import sys
 import threading
@@ -14,10 +16,52 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "phone"))
-from demo.hub import DemoHub  # noqa: E402
+sys.path.insert(0, str(ROOT / "tests" / "gui"))
+from demo.hub import DemoHub, Handler  # noqa: E402
 from demo.state import Demo  # noqa: E402
 
 APP_ID = "io.github.heckersus667.skydive"
+LAYOUT = re.search(r'^CHECK = """(.*?)"""', (ROOT / "tests/gui/test_layout.py").read_text("utf-8"), re.M | re.S).group(1)   # the same check as in Chromium
+
+# Runs in Safari next to the page: opens every tab, looks for cut or covered things, and sends what it finds to the hub.
+MEASURE = """
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const check = %s;
+const box = (what) => { const r = document.querySelector(what).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10); };
+const found = { window: [innerWidth, innerHeight], agent: navigator.userAgent, problems: {} };
+try {
+  while (!document.querySelector(".stage-box:not(.empty)")) await sleep(100);
+  await sleep(800);
+  for (const what of [".viewer", ".stage-box", ".stage-view", ".picture", ".tabs"]) found[what] = box(what);
+  if (Math.abs(found[".viewer"][3] - found[".picture"][3]) > 2) found.problems.picture = "black edges";
+  for (const tab of ["screens", "activity", "settings", "fly"]) {
+    document.querySelector(`[data-tab=${tab}]`).click();
+    await sleep(500);
+    const problems = check();
+    if (problems && Object.keys(problems).length) found.problems[tab] = problems;
+  }
+} catch (error) { found.error = String(error); }
+await fetch("/measured", { method: "POST", body: JSON.stringify(found) });
+""" % LAYOUT.strip()
+measured: list[dict] = []
+
+
+class Measuring(Handler):
+    """The pretend hub, with the measuring script in the page."""
+
+    def file(self, path: str) -> None:
+        if path == "/":
+            page = (ROOT / "skydive/gui/index.html").read_text("utf-8").replace("</head>", '<script type="module" src="/measure.js"></script></head>')
+            return self.send(200, page.encode(), "text/html", {})
+        if path == "/measure.js":
+            return self.send(200, MEASURE.encode(), "text/javascript", {})
+        return super().file(path)
+
+    def do_POST(self) -> None:
+        if self.path != "/measured":
+            return super().do_POST()
+        measured.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        self.json({"ok": True})
 
 
 def run(*command: str, check: bool = True, timeout: int = 300) -> str:
@@ -47,13 +91,17 @@ class Quiet(SimpleHTTPRequestHandler):
 def main(app: str, folder: str) -> int:
     pictures = Path(folder)
     pictures.mkdir(parents=True, exist_ok=True)
-    hub = DemoHub(ROOT / "skydive" / "gui", demo=Demo(story=True))
+    hub = DemoHub(ROOT / "skydive" / "gui", demo=Demo())
+    hub.RequestHandlerClass = Measuring
+    with socket.socket() as free:        # an address where nobody answers
+        free.bind(("127.0.0.1", 0))
+        nobody = f"http://127.0.0.1:{free.getsockname()[1]}"
     other = ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
     for server in (hub, other):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     tests = pictures.parent / "address-tests"
     run("swiftc", "-swift-version", "5", str(ROOT / "ios/Skydive/Address.swift"), str(ROOT / "ios/tests/main.swift"), "-o", str(tests))
-    print(run(str(tests), hub.url, f"http://127.0.0.1:{other.server_port}", "http://127.0.0.1:9").strip())
+    print(run(str(tests), hub.url, f"http://127.0.0.1:{other.server_port}", nobody).strip())
 
     phone, name = newest_iphone()
     print(name)
@@ -76,9 +124,9 @@ def main(app: str, folder: str) -> int:
     time.sleep(12)                  # the first start of a fresh simulator is slow
     shot("1-start")
     start("-hub", "demo", language="de")
-    time.sleep(3.5)
+    time.sleep(5.5)
     shot("2-demo")
-    time.sleep(9)                   # by now the story asks for a purchase
+    time.sleep(7)                   # by now the story asks for a purchase
     shot("3-demo-asks")
     look("dark")
     start(language="de")
@@ -90,7 +138,7 @@ def main(app: str, folder: str) -> int:
     start("-hub", hub.url)          # a hub at an address: the login must come up
     time.sleep(6)
     shot("6-hub-login")
-    start("-hub", "http://127.0.0.1:9")
+    start("-hub", nobody)
     time.sleep(4)
     shot("7-hub-down")
     run("xcrun", "simctl", "terminate", phone, APP_ID, check=False)
@@ -98,13 +146,20 @@ def main(app: str, folder: str) -> int:
 
     # The page in Safari, with the real live line to the pretend hub.
     run("xcrun", "simctl", "openurl", phone, f"{hub.url}/open/{hub.door}")
-    time.sleep(15)
+    for _ in range(60):
+        if measured:
+            break
+        time.sleep(1)
     shot("8-safari")
+    print("measured in Safari:", json.dumps(measured, indent=1))
     seen = sorted({f"{method} {path}" for method, path, _ in hub.demo.calls})
     watching = [page.watching for page in hub.open_pages()]
     print("pages with a live line:", watching, "calls:", seen)
     if not any(watching):
         print("WRONG: Safari has no live line to the hub")
+        return 1
+    if not measured or measured[0].get("error") or measured[0]["problems"]:
+        print("WRONG: the layout in Safari")
         return 1
     return 0
 

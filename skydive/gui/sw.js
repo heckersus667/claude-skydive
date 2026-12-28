@@ -1,6 +1,6 @@
 // Keeps the app's own files so it opens without a connection.
 // It never touches /api or /ws: live data and pictures are never stored.
-const CACHE = "skydive-shell-4";
+const CACHE = "skydive-shell-5";
 const SHELL = [
   "/", "/manifest.json",
   "/css/base.css", "/css/parts.css", "/css/fly.css", "/css/glass.css",

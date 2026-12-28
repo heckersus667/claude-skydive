@@ -1,6 +1,7 @@
 /* Fly: the live picture, the last events and the text box. */
 .flyer { height: 100%; display: flex; flex-direction: column; gap: 8px; padding: calc(var(--top-h) + 2px) 0 calc(var(--bottom-h) + 6px); }
-.viewer { position: relative; flex: 0 1 auto; min-height: 120px; max-height: 100%; margin: 0 10px; border-radius: 26px; overflow: hidden; background: var(--stage); box-shadow: var(--lift); }
+/* A width instead of margins: Safari takes the height from the width with the margins, and then the picture gets black edges. */
+.viewer { position: relative; flex: 0 1 auto; align-self: center; width: calc(100% - 20px); min-height: 120px; max-height: 100%; border-radius: 26px; overflow: hidden; background: var(--stage); box-shadow: var(--lift); }
 .viewer::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .55), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .3); }
 .flyer.tall .viewer { flex: 1 1 0; aspect-ratio: auto !important; }
 .stage-box {
@@ -54,7 +55,7 @@
 /* Phone on its side: picture left, text box right. */
 @media (orientation: landscape) and (max-height: 500px) {
   .flyer { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.6fr) minmax(240px, 1fr); gap: 0 10px; }
-  .viewer, .flyer.tall .viewer { grid-row: 1 / 4; aspect-ratio: auto !important; margin: 0 0 0 max(10px, env(safe-area-inset-left)); min-height: 0; }
+  .viewer, .flyer.tall .viewer { grid-row: 1 / 4; aspect-ratio: auto !important; align-self: stretch; width: auto; margin: 0 0 0 max(10px, env(safe-area-inset-left)); min-height: 0; }
   .strip { padding-left: 0; }
   .recent, .flyer.tall .recent { max-height: none; padding-left: 0; overflow-y: auto; }
   .composer { margin-left: 0; }
