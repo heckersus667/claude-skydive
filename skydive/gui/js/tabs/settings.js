@@ -5,7 +5,10 @@ import { applyLanguage, languageChoice, t } from "../i18n.js";
 import { icon } from "../icons.js";
 import * as live from "../live.js";
 import { openSheet } from "../sheet.js";
-import { onChange, store } from "../store.js";
+import { isDemo, onChange, store } from "../store.js";
+
+// Only the iPhone app offers this. It takes the owner back to its start screen.
+const app = window.webkit?.messageHandlers?.skydive;
 
 const installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 
@@ -40,8 +43,9 @@ export function mountSettings(section) {
 
     h("h2", { class: "group-title" }, t("phone")),
     h("div", { class: "group" },
-      row("install", t("install"), h("small", {}, t(installed() ? "install.done" : "install.text")), null, showInstall),
-      row("iphone", "a-Shell mini", h("small", {}, t("ashell.text")), null, showAshell),
+      app ? row("iphone", t(isDemo() ? "app.demo" : "app.hub"), h("small", {}, t(isDemo() ? "app.demo.text" : "app.hub.text")), null, () => app.postMessage("leave"))
+        : [row("install", t("install"), h("small", {}, t(installed() ? "install.done" : "install.text")), null, showInstall),
+          row("iphone", "a-Shell mini", h("small", {}, t("ashell.text")), null, showAshell)],
       h("div", { class: "row" }, h("span", { class: "tile" }, icon("globe")),
         h("label", { class: "row-main row-title", for: "language" }, t("language")), language)),
 

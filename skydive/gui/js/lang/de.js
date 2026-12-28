@@ -91,6 +91,7 @@ export default {
   "install.1": "Tippe in Safari auf Teilen. Auf neueren iPhones liegt es hinter den drei Punkten.",
   "install.2": "Tippe auf „Zum Home-Bildschirm“.", "install.3": "Lass „Als Web-App öffnen“ an und tippe auf Hinzufügen.",
   "install.note": "Die Mikrofon-Taste hört nur in einem normalen Safari-Tab zu. In der App vom Home-Bildschirm nimmst du das Mikrofon der Tastatur.",
+  "app.hub": "Hub-Adresse", "app.hub.text": "Mit einem anderen Hub verbinden", "app.demo": "Demo beenden", "app.demo.text": "Zurück zum Startbild",
   "ashell.text": "Installiert und öffnet diese Seite",
   "ashell.what": "a-Shell mini ist eine kleine Terminal-App. Auf dem iPhone installiert sie Skydive, prüft den Hub und öffnet diese Seite.",
   "ashell.1": "Lade a-Shell mini aus dem App Store.", "ashell.2": "Führe die zwei Installationszeilen von der Projektseite aus.",

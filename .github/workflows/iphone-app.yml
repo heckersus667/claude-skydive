@@ -1,0 +1,49 @@
+# Builds the iPhone app on one of GitHub's Macs and looks at it in a simulator.
+# The result "Skydive-ipa" has no signature. Scarlet, SideStore and the like sign it on the way to the iPhone.
+name: iPhone app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["ios/**", "skydive/gui/**", "phone/demo/**", ".github/workflows/iphone-app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build for the iPhone
+        run: ios/build.sh device build/ios
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Skydive-ipa
+          path: build/ios/Skydive.ipa
+          if-no-files-found: error
+      - name: Build for the simulator
+        run: ios/build.sh simulator build/ios
+      - name: Can it be signed?
+        run: |
+          cp -R build/ios/device/Payload/Skydive.app build/ios/signed.app
+          codesign --force --sign - build/ios/signed.app
+          codesign --verify --strict --verbose=2 build/ios/signed.app
+          xcrun vtool -show-build build/ios/device/Payload/Skydive.app/Skydive
+      - name: Look at it in the simulator
+        run: python3 ios/look.py build/ios/simulator/Payload/Skydive.app build/ios/pictures
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pictures
+          path: build/ios/pictures

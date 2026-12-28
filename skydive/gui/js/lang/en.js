@@ -91,6 +91,7 @@ export default {
   "install.1": "Tap the Share button in Safari. On newer iPhones it is behind the three dots.",
   "install.2": "Tap Add to Home Screen.", "install.3": "Leave “Open as Web App” on and tap Add.",
   "install.note": "The microphone button only listens in a normal Safari tab. In the Home Screen app, use the microphone key on the keyboard.",
+  "app.hub": "Hub address", "app.hub.text": "Connect to another hub", "app.demo": "End the demo", "app.demo.text": "Back to the start screen",
   "ashell.text": "Installer and shortcut to this page",
   "ashell.what": "a-Shell mini is a small terminal app. On the phone it installs Skydive, checks the hub and opens this page.",
   "ashell.1": "Get a-Shell mini from the App Store.", "ashell.2": "Run the two install lines from the project page.",
