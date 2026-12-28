@@ -31,8 +31,11 @@ const box = (what) => { const r = document.querySelector(what).getBoundingClient
 const found = { window: [innerWidth, innerHeight], agent: navigator.userAgent, problems: {} };
 try {
   while (!document.querySelector(".stage-box:not(.empty)")) await sleep(100);
+  found.opened_with = location.hash;
+  document.querySelector("[data-tab=fly]").click();
   await sleep(800);
   for (const what of [".viewer", ".stage-box", ".stage-view", ".picture", ".tabs"]) found[what] = box(what);
+  if (!found[".viewer"][3]) found.problems.fly = "the live picture is not there";
   if (Math.abs(found[".viewer"][3] - found[".picture"][3]) > 2) found.problems.picture = "black edges";
   for (const tab of ["screens", "activity", "settings", "fly"]) {
     document.querySelector(`[data-tab=${tab}]`).click();
@@ -44,6 +47,7 @@ try {
 await fetch("/measured", { method: "POST", body: JSON.stringify(found) });
 """ % LAYOUT.strip()
 measured: list[dict] = []
+opened: list[float] = []
 
 
 class Measuring(Handler):
@@ -54,6 +58,7 @@ class Measuring(Handler):
             page = (ROOT / "skydive/gui/index.html").read_text("utf-8").replace("</head>", '<script type="module" src="/measure.js"></script></head>')
             return self.send(200, page.encode(), "text/html", {})
         if path == "/measure.js":
+            opened.append(round(time.monotonic(), 1))
             return self.send(200, MEASURE.encode(), "text/javascript", {})
         return super().file(path)
 
@@ -151,6 +156,7 @@ def main(app: str, folder: str) -> int:
             break
         time.sleep(1)
     shot("8-safari")
+    print("the page was opened at (seconds):", opened)
     print("measured in Safari:", json.dumps(measured, indent=1))
     seen = sorted({f"{method} {path}" for method, path, _ in hub.demo.calls})
     watching = [page.watching for page in hub.open_pages()]
