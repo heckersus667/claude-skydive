@@ -11,6 +11,7 @@
 | `skydive/gui` | the web app. Plain HTML, CSS and JavaScript, nothing to build, English and German |
 | `skydive/host.py` | the program for a PC or Mac. It dials out to the hub, so nothing has to be opened |
 | `phone` | for a-Shell mini: the installer with its page, the `skydive` command, and a demo |
+| `ios` | the iPhone app: a start screen, the page of the hub, and the demo without a hub. GitHub builds it |
 | `train` | makes the training screens and trains the pilot |
 
 ## One flight

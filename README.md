@@ -37,6 +37,7 @@ iOS lets no app tap inside other apps. So nothing here can control your iPhone f
 
 - **Put the hub online from your iPhone:** [deploy/GUIDE.md](deploy/GUIDE.md)
 - **Try the page in a-Shell mini first:** [phone/README.md](phone/README.md)
+- **Install it as an app, with Scarlet for example:** [ios/README.md](ios/README.md)
 - **Train the pilot on Kaggle for free:** [train/README.md](train/README.md)
 
 On a computer:

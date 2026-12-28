@@ -69,6 +69,11 @@ def ask(page, method, path, body=None):
     return page.evaluate(ASK, [method, path, body])
 
 
+def pilot_did(page):
+    """Oldest first."""
+    return page.evaluate("import('/js/store.js').then(({store}) => store.events.filter((e) => e.who === 'pilot').map((e) => e.text).reverse())")
+
+
 def test_the_story_asks_before_it_buys(demo):
     page = demo()
     page.wait_for_selector("text=Is this OK")
@@ -78,6 +83,7 @@ def test_the_story_asks_before_it_buys(demo):
     assert status == 200 and state["approvals"] == [] and state["claude"]["connected"] is True
     page.click("[data-tab=activity]")
     page.wait_for_selector("#tab-activity >> text=Said yes")
+    assert pilot_did(page) == ['Tap "Trail Shop"', 'Tap "Buy now"']
 
 
 def test_no_means_no(demo):
@@ -86,7 +92,8 @@ def test_no_means_no(demo):
     page.click("button:has-text('Deny') >> nth=-1")
     page.click("[data-tab=activity]")
     page.wait_for_selector("#tab-activity >> text=Said no")
-    assert page.locator("text=/Tap .Buy now/").count() == 0
+    assert pilot_did(page) == ['Tap "Trail Shop"']                            # the shop was opened, nothing was bought
+    assert not any(s["busy"] for s in ask(page, "GET", "/api/state")[1]["screens"])
 
 
 def test_stop_ends_running_work(demo):

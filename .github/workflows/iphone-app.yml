@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "claude/**"]
-    paths: ["ios/**", "skydive/gui/**", "phone/demo/**", ".github/workflows/iphone-app.yml"]
+    paths: ["ios/**", "!ios/**.md", "skydive/gui/**", "phone/demo/**", ".github/workflows/iphone-app.yml"]
 
 permissions:
   contents: read
