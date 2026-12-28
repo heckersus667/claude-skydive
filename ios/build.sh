@@ -2,9 +2,12 @@
 # Builds the app without an Xcode project:  ios/build.sh simulator|device [output folder]
 # "device" makes Skydive.ipa without a signature. The installer on the iPhone signs it.
 set -euo pipefail
-cd "$(dirname "$0")"
-kind=$1
-out=$(mkdir -p "${2:-../build/ios}" && cd "${2:-../build/ios}" && pwd)
+kind=${1:-}
+here=$(cd "$(dirname "$0")" && pwd)
+out=${2:-$here/../build/ios}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)      # seen from the caller's folder, before the change of folder below
+cd "$here"
 case $kind in
   simulator) sdk=iphonesimulator; target="$(uname -m)-apple-ios16.0-simulator" ;;
   device) sdk=iphoneos; target=arm64-apple-ios16.0 ;;
